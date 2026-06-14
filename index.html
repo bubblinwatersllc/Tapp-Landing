@@ -432,8 +432,9 @@
   <div class="section-inner" style="max-width: 600px;">
     <h2>Be the first to know when Tap launches.</h2>
     <p>Join the waitlist and get early access, exclusive perks, and a free Premium trial at launch.</p>
-    <form class="waitlist-form" id="waitlistForm">
-      <input type="email" placeholder="you@example.com" required />
+    <form class="waitlist-form" id="waitlistForm" name="waitlist" netlify>
+      <input type="hidden" name="form-name" value="waitlist" />
+      <input type="email" name="email" placeholder="you@example.com" required />
       <button type="submit">Join Waitlist</button>
     </form>
     <p class="success-msg" id="successMsg">🎉 You're on the list! We'll be in touch soon.</p>
@@ -463,14 +464,20 @@
     bg.appendChild(d);
   }
 
-  // Waitlist form
-  document.getElementById('waitlistForm').addEventListener('submit', function(e) {
+  // Waitlist form — Netlify Forms
+  document.getElementById('waitlistForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    const email = this.querySelector('input[type="email"]').value;
-    // In production, send email to your backend here
+    const form = this;
+    const data = new FormData(form);
+    try {
+      await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data).toString()
+      });
+    } catch(err) {}
     document.getElementById('successMsg').style.display = 'block';
-    this.style.display = 'none';
-    console.log('Waitlist signup:', email);
+    form.style.display = 'none';
   });
 </script>
 </body>
